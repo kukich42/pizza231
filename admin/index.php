@@ -2,16 +2,29 @@
 session_start();
 require_once '../config/database.php';
 require_once '../includes/functions.php';
+require_once '../includes/ErrorLogger.php';
 
 requireLogin();
+
+// Обработка очистки логов
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['clear_logs'])) {
+    ErrorLogger::clearLogs();
+    $logsCleared = true;
+}
+
+// Получаем логи и статистику
+$errorLogs = ErrorLogger::getLogs(null, 100);
+$errorStats = ErrorLogger::getStats();
 
 // Обработка изменения статуса заявки
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     $bookingId = intval($_POST['booking_id']);
     $newStatus = $_POST['status'];
     
-    $stmt = $pdo->prepare("UPDATE bookings SET status = ? WHERE id = ?");
-    $stmt->execute([$newStatus, $bookingId]);
+    if ($pdo) {
+        $stmt = $pdo->prepare("UPDATE bookings SET status = ? WHERE id = ?");
+        $stmt->execute([$newStatus, $bookingId]);
+    }
     
     // Инвалидируем кэш
     DataCache::invalidate('bookings');
@@ -23,8 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_booking'])) {
     $bookingId = intval($_POST['booking_id']);
     
-    $stmt = $pdo->prepare("DELETE FROM bookings WHERE id = ?");
-    $stmt->execute([$bookingId]);
+    if ($pdo) {
+        $stmt = $pdo->prepare("DELETE FROM bookings WHERE id = ?");
+        $stmt->execute([$bookingId]);
+    }
     
     DataCache::invalidate('bookings');
     $bookings = getBookings($pdo);
@@ -44,10 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_order'])) {
     deleteOrder($pdo, $orderId);
 }
 
-$bookings = getBookings($pdo);
-$services = getServices($pdo);
-$products = getProducts($pdo);
-$orders = getAllOrders($pdo);
+$bookings = getBookings($pdo) ?? [];
+$services = getServices($pdo) ?? [];
+$products = getProducts($pdo) ?? [];
+$orders = getAllOrders($pdo) ?? [];
 
 // Статистика
 $stats = [
@@ -276,13 +291,14 @@ $activeTab = $_GET['tab'] ?? 'bookings';
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar">
-            <h2>🔧 Админ-панель</h2>
+            <h2><img src="../assets/images/logo.png" alt="DeluxeService" style="height: 30px; vertical-align: middle; margin-right: 10px;"> DeluxeService</h2>
             <ul>
                 <li><a href="?tab=bookings" class="<?php echo $activeTab === 'bookings' ? 'active' : ''; ?>">📋 Заявки</a></li>
                 <li><a href="?tab=orders" class="<?php echo $activeTab === 'orders' ? 'active' : ''; ?>">🛒 Заказы</a></li>
                 <li><a href="?tab=services" class="<?php echo $activeTab === 'services' ? 'active' : ''; ?>">🔧 Услуги</a></li>
                 <li><a href="?tab=products" class="<?php echo $activeTab === 'products' ? 'active' : ''; ?>">📦 Товары</a></li>
                 <li><a href="?tab=stats" class="<?php echo $activeTab === 'stats' ? 'active' : ''; ?>">📊 Статистика</a></li>
+                <li><a href="?tab=errors" class="<?php echo $activeTab === 'errors' ? 'active' : ''; ?>">⚠️ Ошибки <?php if ($errorStats['errors'] > 0): ?><span style="background: #dc3545; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 8px;"><?php echo $errorStats['errors']; ?></span><?php endif; ?></a></li>
             </ul>
             <a href="logout.php" class="logout-btn">🚪 Выйти</a>
         </aside>
@@ -433,10 +449,10 @@ $activeTab = $_GET['tab'] ?? 'bookings';
                                 </td>
                                 <td>
                                     <?php foreach ($orderItems as $item): ?>
-                                        <div><?php echo htmlspecialchars($item['product_name']); ?> x<?php echo $item['quantity']; ?> - <?php echo number_format($item['product_price'] * $item['quantity'], 0, '', ' '); ?> ₽</div>
+                                        <div><?php echo htmlspecialchars($item['product_name']); ?> x<?php echo $item['quantity']; ?> - <?php echo number_format(($item['product_price'] ?? 0) * $item['quantity'], 0, '', ' '); ?> ₽</div>
                                     <?php endforeach; ?>
                                 </td>
-                                <td><strong><?php echo number_format($order['total_amount'], 0, '', ' '); ?> ₽</strong></td>
+                                <td><strong><?php echo number_format($order['total_amount'] ?? 0, 0, '', ' '); ?> ₽</strong></td>
                                 <td><?php echo date('d.m.Y H:i', strtotime($order['created_at'])); ?></td>
                                 <td>
                                     <form method="POST" style="display: inline;">
@@ -487,7 +503,7 @@ $activeTab = $_GET['tab'] ?? 'bookings';
                                 <td style="font-size: 24px;"><?php echo $service['icon']; ?></td>
                                 <td><?php echo htmlspecialchars($service['title']); ?></td>
                                 <td><?php echo htmlspecialchars(mb_substr($service['description'], 0, 60)); ?>...</td>
-                                <td><?php echo number_format($service['price'], 0, '', ' '); ?> ₽</td>
+                                <td><?php echo number_format($service['price'] ?? 0, 0, '', ' '); ?> ₽</td>
                                 <td>
                                     <span class="status-badge <?php echo $service['active'] ? 'status-confirmed' : 'status-cancelled'; ?>">
                                         <?php echo $service['active'] ? 'Активна' : 'Неактивна'; ?>
@@ -523,7 +539,7 @@ $activeTab = $_GET['tab'] ?? 'bookings';
                                 <td style="font-size: 24px;"><?php echo $product['image']; ?></td>
                                 <td><?php echo htmlspecialchars($product['name']); ?></td>
                                 <td><?php echo htmlspecialchars($product['category']); ?></td>
-                                <td><?php echo number_format($product['price'], 0, '', ' '); ?> ₽</td>
+                                <td><?php echo number_format($product['price'] ?? 0, 0, '', ' '); ?> ₽</td>
                                 <td>
                                     <span class="status-badge <?php echo $product['in_stock'] ? 'status-confirmed' : 'status-cancelled'; ?>">
                                         <?php echo $product['in_stock'] ? 'В наличии' : 'Нет'; ?>
@@ -533,6 +549,108 @@ $activeTab = $_GET['tab'] ?? 'bookings';
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                </div>
+            </div>
+            
+            <!-- Ошибки -->
+            <div class="tab-content <?php echo $activeTab === 'errors' ? 'active' : ''; ?>" id="errors">
+                <div class="admin-card">
+                    <h2>
+                        ⚠️ Журнал ошибок
+                        <?php if (!empty($errorLogs)): ?>
+                        <form method="POST" style="display: inline;">
+                            <button type="submit" name="clear_logs" class="action-btn delete" onclick="return confirm('Очистить все ошибки?')">🗑️ Очистить</button>
+                        </form>
+                        <?php endif; ?>
+                    </h2>
+                    
+                    <!-- Статистика ошибок -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px;">
+                        <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #1d3557;"><?php echo $errorStats['total']; ?></div>
+                            <div style="color: #6c757d; font-size: 13px;">Всего записей</div>
+                        </div>
+                        <div style="padding: 15px; background: #ffebee; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #c62828;"><?php echo $errorStats['errors']; ?></div>
+                            <div style="color: #6c757d; font-size: 13px;">Ошибок</div>
+                        </div>
+                        <div style="padding: 15px; background: #fff8e1; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #f57c00;"><?php echo $errorStats['exceptions']; ?></div>
+                            <div style="color: #6c757d; font-size: 13px;">Исключений</div>
+                        </div>
+                        <div style="padding: 15px; background: #e3f2fd; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #1565c0;"><?php echo $errorStats['warnings']; ?></div>
+                            <div style="color: #6c757d; font-size: 13px;">Предупреждений</div>
+                        </div>
+                    </div>
+                    
+                    <?php if (isset($logsCleared)): ?>
+                    <div style="padding: 15px; background: #e8f5e9; color: #2e7d32; border-radius: 8px; margin-bottom: 20px;">
+                        ✅ Журнал ошибок очищен
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (empty($errorLogs)): ?>
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p>Ошибок не зафиксировано</p>
+                    </div>
+                    <?php else: ?>
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Тип</th>
+                                    <th>Время</th>
+                                    <th>Сообщение</th>
+                                    <th>Файл</th>
+                                    <th>Строка</th>
+                                    <th>URL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($errorLogs as $log): ?>
+                                <tr style="<?php echo in_array($log['type'], ['error', 'fatal', 'exception']) ? 'background: #ffebee;' : ''; ?>">
+                                    <td>
+                                        <?php 
+                                        $icons = [
+                                            'error' => '❌',
+                                            'fatal' => '💀',
+                                            'exception' => '⚠️',
+                                            'warning' => '⚠️',
+                                            'info' => 'ℹ️'
+                                        ];
+                                        echo $icons[$log['type']] ?? '📝';
+                                        ?>
+                                        <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: <?php 
+                                            echo $log['type'] === 'error' || $log['type'] === 'fatal' ? '#ffebee' : 
+                                                ($log['type'] === 'exception' ? '#fff8e1' : 
+                                                ($log['type'] === 'warning' ? '#e3f2fd' : '#f8f9fa')); 
+                                        ?>;">
+                                            <?php echo htmlspecialchars($log['error_type'] ?? $log['type']); ?>
+                                        </span>
+                                    </td>
+                                    <td style="white-space: nowrap; font-size: 12px; color: #6c757d;">
+                                        <?php echo date('d.m H:i:s', strtotime($log['timestamp'])); ?>
+                                    </td>
+                                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?php echo htmlspecialchars($log['message']); ?>">
+                                        <?php echo htmlspecialchars($log['message']); ?>
+                                    </td>
+                                    <td style="font-size: 11px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?php echo htmlspecialchars($log['file'] ?? ''); ?>">
+                                        <?php echo htmlspecialchars(basename($log['file'] ?? '')); ?>
+                                    </td>
+                                    <td style="font-size: 12px;">
+                                        <?php echo $log['line'] ?? '-'; ?>
+                                    </td>
+                                    <td style="font-size: 11px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?php echo htmlspecialchars($log['url'] ?? ''); ?>">
+                                        <?php echo htmlspecialchars(basename($log['url'] ?? '')); ?>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
             

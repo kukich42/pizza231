@@ -1,0 +1,11 @@
+[
+    {
+        "type": "error",
+        "error_type": "Deprecated",
+        "message": "number_format(): Passing null to parameter #1 ($num) of type float is deprecated",
+        "file": "C:\\xampp\\htdocs\\my-orders.php",
+        "line": 318,
+        "url": "\/my-orders.php",
+        "timestamp": "2026-03-27 10:23:10"
+    }
+]

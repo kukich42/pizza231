@@ -8,7 +8,7 @@ require_once 'includes/functions.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>О нас - Автосервис "АвтоМастер"</title>
+    <title>О нас - Автосервис "DeluxeService"</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -17,8 +17,8 @@ require_once 'includes/functions.php';
         <nav class="navbar">
             <div class="container">
                 <div class="logo">
-                    <span class="logo-icon">🔧</span>
-                    <span class="logo-text">АвтоМастер</span>
+                    <img src="assets/images/logo.png" alt="DeluxeService Logo" class="logo-icon">
+                    <span class="logo-text">DeluxeService</span>
                 </div>
                 <ul class="nav-menu">
                     <li><a href="index.php">Главная</a></li>
@@ -56,7 +56,7 @@ require_once 'includes/functions.php';
             <div class="container">
                 <div class="about-content">
                     <div class="about-text">
-                        <h2>Автосервис "АвтоМастер"</h2>
+                        <h2>Автосервис "DeluxeService"</h2>
                         <p>Мы предоставляем полный спектр услуг по ремонту и техническому обслуживанию автомобилей всех марок. Наша команда состоит из сертифицированных специалистов с многолетним опытом работы.</p>
                         <p>Используем только современное оборудование и оригинальные запчасти. Каждый клиент получает индивидуальный подход и гарантию на выполненные работы.</p>
                         <p>Наша миссия — обеспечить безопасность и надежность вашего автомобиля на дороге.</p>
@@ -120,7 +120,7 @@ require_once 'includes/functions.php';
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h4>АвтоМастер</h4>
+                    <h4>DeluxeService</h4>
                     <p>Профессиональный автосервис с 2010 года</p>
                 </div>
                 <div class="footer-section">
@@ -136,7 +136,7 @@ require_once 'includes/functions.php';
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 АвтоМастер. Все права защищены.</p>
+                <p>&copy; 2024 DeluxeService. Все права защищены.</p>
             </div>
         </div>
     </footer>

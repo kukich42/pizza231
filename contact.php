@@ -8,7 +8,7 @@ require_once 'includes/functions.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Контакты - Автосервис "АвтоМастер"</title>
+    <title>Контакты - Автосервис "DeluxeService"</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -17,8 +17,8 @@ require_once 'includes/functions.php';
         <nav class="navbar">
             <div class="container">
                 <div class="logo">
-                    <span class="logo-icon">🔧</span>
-                    <span class="logo-text">АвтоМастер</span>
+                    <img src="assets/images/logo.png" alt="DeluxeService Logo" class="logo-icon">
+                    <span class="logo-text">DeluxeService</span>
                 </div>
                 <ul class="nav-menu">
                     <li><a href="index.php">Главная</a></li>
@@ -139,7 +139,7 @@ require_once 'includes/functions.php';
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h4>АвтоМастер</h4>
+                    <h4>DeluxeService</h4>
                     <p>Профессиональный автосервис с 2010 года</p>
                 </div>
                 <div class="footer-section">
@@ -155,7 +155,7 @@ require_once 'includes/functions.php';
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 АвтоМастер. Все права защищены.</p>
+                <p>&copy; 2024 DeluxeService. Все права защищены.</p>
             </div>
         </div>
     </footer>

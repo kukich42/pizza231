@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход в админ-панель - АвтоМастер</title>
+    <title>Вход в админ-панель - DeluxeService</title>
     <link rel="stylesheet" href="../styles.css">
     <style>
         .login-page {
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <div class="login-page">
         <div class="login-box">
-            <h2>🔧 АвтоМастер</h2>
+            <h2><img src="../assets/images/logo.png" alt="DeluxeService" style="height: 40px; vertical-align: middle;"> DeluxeService</h2>
             <h3 style="text-align: center; margin-bottom: 25px; color: #6c757d;">Вход в админ-панель</h3>
             
             <?php if ($error): ?>

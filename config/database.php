@@ -1,4 +1,7 @@
 <?php
+// Инициализация логирования ошибок
+require_once __DIR__ . '/../includes/ErrorLogger.php';
+
 // Кэш для данных (статическое хранилище)
 class DataCache {
     private static $cache = [];
